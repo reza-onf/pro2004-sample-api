@@ -1,10 +1,14 @@
 import unittest
+from unittest.mock import patch
 
 from app import app
 
 
 class StoreAPITests(unittest.TestCase):
     def setUp(self):
+        environment = patch.dict("os.environ", {"DISPLAY_PRICE_ENABLED": "false"})
+        environment.start()
+        self.addCleanup(environment.stop)
         self.client = app.test_client()
 
     def test_health(self):

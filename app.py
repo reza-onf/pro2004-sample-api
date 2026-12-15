@@ -1,9 +1,18 @@
-"""Small store API used for Azure and DevOps demonstrations."""
+"""Store API with the optional display price feature from Module 4."""
+
+import os
 
 from flask import Flask, jsonify
 from mock_data import PRODUCTS
 
 app = Flask(__name__)
+
+
+def product_response(product, display_price_enabled):
+    result = dict(product)
+    if display_price_enabled:
+        result["display_price"] = f"{product['price']} {product['currency']}"
+    return result
 
 
 @app.get("/")
@@ -18,7 +27,8 @@ def health():
 
 @app.get("/products")
 def products():
-    return jsonify(PRODUCTS)
+    enabled = os.getenv("DISPLAY_PRICE_ENABLED", "false").lower() == "true"
+    return jsonify([product_response(item, enabled) for item in PRODUCTS])
 
 
 @app.get("/products/<int:product_id>")
@@ -26,7 +36,8 @@ def product(product_id):
     item = next((item for item in PRODUCTS if item["id"] == product_id), None)
     if item is None:
         return jsonify(error="Product not found"), 404
-    return jsonify(item)
+    enabled = os.getenv("DISPLAY_PRICE_ENABLED", "false").lower() == "true"
+    return jsonify(product_response(item, enabled))
 
 
 if __name__ == "__main__":
